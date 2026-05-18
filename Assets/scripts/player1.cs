@@ -1,23 +1,18 @@
-
-//using System.Reflection;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.SocialPlatforms.Impl;
 
 public class player1 : MonoBehaviour
 {
     public float Speed;
     private Rigidbody2D rig;
-
     private Animator anim;
     public float JumpForce;
     
     private bool isGrounded; 
-    
-    // Nova variável para controlar o pulo duplo!
     private bool canDoubleJump; 
-
     bool isBlowing;
+
+    [Header("Configurações de Áudio")]
+    public AudioSource somDoPulo; 
 
     void Start()
     {
@@ -34,8 +29,6 @@ public class player1 : MonoBehaviour
     void Move()
     {
         float inputH = Input.GetAxis("Horizontal");
-        
-        // MOVIMENTAÇÃO CORRIGIDA: Usa a velocidade da física em vez do Transform
         rig.linearVelocity = new Vector2(inputH * Speed, rig.linearVelocity.y);
 
         if(inputH > 0f)
@@ -56,43 +49,61 @@ public class player1 : MonoBehaviour
 
     void Jump()
     {
-        // Se o jogador apertar o botão de pulo...
-        if(Input.GetButtonDown("Jump")&& !isBlowing)
+        if(Input.GetButtonDown("Jump") && !isBlowing)
         {
-          
             if(isGrounded == true)
             {
-               
                 rig.linearVelocity = new Vector2(rig.linearVelocity.x, 0f);
-                
-               
                 rig.AddForce(new Vector2(0f, JumpForce), ForceMode2D.Impulse);
                 
+                if(somDoPulo != null) somDoPulo.Play();
+
                 canDoubleJump = true; 
                 anim.SetBool("pular", true);
             }
-            
-          
             else if(canDoubleJump == true)
             {
-           
                 rig.linearVelocity = new Vector2(rig.linearVelocity.x, 0f);
-                
-              
                 rig.AddForce(new Vector2(0f, JumpForce), ForceMode2D.Impulse);
                 
-              
+                if(somDoPulo != null) somDoPulo.Play();
+
                 canDoubleJump = false; 
             }
         }
     }
-// Mantemos o Enter apenas para a morte (armadilhas)
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if(collision.gameObject.tag == "Spike" || collision.gameObject.tag == "Saw")
+        // Se bater em espinhos ou serras
+        if(collision.gameObject.CompareTag("Spike") || collision.gameObject.CompareTag("Saw"))
         {
             GameController.instance.ShowGameOver();
             Destroy(gameObject);
+        }
+
+        // LÓGICA DO INIMIGO (Pular na cabeça)
+        if(collision.gameObject.CompareTag("Enemy"))
+        {
+            // Verifica se a colisão veio de cima (player caindo no inimigo)
+            if(collision.contacts[0].normal.y > 0.5f) 
+            {
+                // Pulo de resposta ao esmagar
+                rig.linearVelocity = new Vector2(rig.linearVelocity.x, 0f);
+                rig.AddForce(new Vector2(0f, JumpForce), ForceMode2D.Impulse);
+
+                // Toca o som de esmagar que está no GameController
+                GameController.instance.TocarSomEsmagar();
+                
+                // Destrói o inimigo
+                Destroy(collision.gameObject);
+            }
+            else
+            {
+                // Se bater de lado ou por baixo, o player morre
+                GameController.instance.ShowGameOver();
+                Destroy(gameObject);
+            }
         }
     }
 
@@ -100,7 +111,6 @@ public class player1 : MonoBehaviour
     {
         if(collision.gameObject.CompareTag("Ground"))
         {
-    
             for (int i = 0; i < collision.contactCount; i++)
             {
                 if (collision.GetContact(i).normal.y > 0.5f)
@@ -112,7 +122,6 @@ public class player1 : MonoBehaviour
             }
         }
     }
-    
 
     private void OnCollisionExit2D(Collision2D collision)
     {
@@ -126,7 +135,7 @@ public class player1 : MonoBehaviour
     {
         if(collider.gameObject.layer == 9)
         {
-           isBlowing = true;
+            isBlowing = true;
         }
     }
 
@@ -134,7 +143,7 @@ public class player1 : MonoBehaviour
     {
         if(collider.gameObject.layer == 9)
         {
-           isBlowing = false;
+            isBlowing = false;
         }
     }
 }

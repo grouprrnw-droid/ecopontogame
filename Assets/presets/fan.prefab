@@ -4849,6 +4849,7 @@ GameObject:
   - component: {fileID: 5827255340068057393}
   - component: {fileID: 110343879257915267}
   - component: {fileID: 5384734881339867911}
+  - component: {fileID: 843005140611563215}
   m_Layer: 9
   m_Name: fan
   m_TagString: Untagged
@@ -5019,3 +5020,15 @@ AreaEffector2D:
   m_ForceTarget: 0
   m_LinearDamping: 0
   m_AngularDamping: 0
+--- !u!114 &843005140611563215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8744282280020070029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 408575efd97ff7b4bb120bb83b96bd24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomVentilador

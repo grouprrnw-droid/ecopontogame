@@ -8,6 +8,7 @@ TagManager:
   - GameOver
   - Spike
   - Saw
+  - Enemy
   layers:
   - Default
   - TransparentFX

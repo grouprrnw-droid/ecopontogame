@@ -6,12 +6,12 @@ public class FallingPlatform : MonoBehaviour
 
     private TargetJoint2D target;
     private BoxCollider2D boxColl;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         target = GetComponent<TargetJoint2D>();
         boxColl = GetComponent<BoxCollider2D>();
-
     }
 
     void OnCollisionEnter2D(Collision2D collision)
@@ -20,13 +20,12 @@ public class FallingPlatform : MonoBehaviour
         {
             Invoke("Falling", fallingTime);
         }
-
-      
     }
 
-        void OnTriggerEnter2D(Collider2D collider)
+    void OnTriggerEnter2D(Collider2D collider)
     {
-          if (collider.gameObject.layer == 6)
+        // Se a plataforma tocar na camada 6 (provavelmente seu "fim do mapa") ela se destrói
+        if (collider.gameObject.layer == 6)
         {
             Destroy(gameObject);
         }
@@ -34,6 +33,12 @@ public class FallingPlatform : MonoBehaviour
 
     void Falling()
     {
+        // Toca o som de plataforma caindo através do Game Controller
+        if (GameController.instance != null)
+        {
+            GameController.instance.TocarSomPlataforma();
+        }
+
         target.enabled = false;
         boxColl.isTrigger = true;
     }

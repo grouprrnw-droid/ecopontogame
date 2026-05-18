@@ -2,27 +2,28 @@ using UnityEngine;
 
 public class nokia : MonoBehaviour
 {   
-    public int Score;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    [Header("Configurações")]
+    public int Score = 1; // Quantos pontos esse item vale
 
     void OnTriggerEnter2D(Collider2D collider)
     {
-        if(collider.gameObject.tag =="Player")
+        
+        if(collider.gameObject.CompareTag("Player"))
         {
-            Destroy(gameObject);
+            
+            if (GameController.instance != null)
+            {
+                GameController.instance.TocarSomColeta();
+                
+                
+                GameController.instance.totalScore += Score;
+                
+                
+                GameController.instance.UpdateScoreTexte();
+            }
 
-            GameController.instance.totalScore += Score;
-            GameController.instance.UpdateScoreTexte();
+            
+            Destroy(gameObject);
         }
     }
 }
